@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAKSHAK AI - Smart Disaster Management & Emergency Response System</title>
+  <meta name="description" content="AI-powered smart disaster prediction, GIS emergency spatial response, NDRF resource allocation, and citizen SOS distress portal.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet GIS Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet GIS Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Custom Design System CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Navbar Header -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="brand-text">
+          <h1>RAKSHAK AI</h1>
+          <span class="tagline">SMART DISASTER & RESPONSE SYSTEM</span>
+        </div>
+      </div>
+
+      <div class="nav-status">
+        <div class="threat-level-badge">
+          <div class="threat-dot"></div>
+          <span>RED ALERT • CRITICAL</span>
+        </div>
+
+        <div class="system-clock" id="liveClock">
+          FETCHING SATELLITE TIME...
+        </div>
+
+        <button class="siren-toggle-btn" id="sirenToggleBtn" title="Sound Emergency Siren">
+          <i class="fa-solid fa-volume-high"></i>
+          <span>Sound Siren</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Emergency Ticker Marquee Bar -->
+    <div class="ticker-bar">
+      <span class="ticker-label">EMERGENCY ADVISORY</span>
+      <div class="ticker-content">
+        <span class="ticker-text" id="marqueeAlertText">
+          🚨 RED ALERT: Category 4 Cyclone 'VAYU' approaching coastal sector. Rainfall 68.4mm/h. NDRF Battalions 5 & 8 deployed. Citizens in low-lying Kurla & Dadar sectors advised to seek municipal shelter immediately.
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <div class="main-wrapper">
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Command Center</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="map">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Interactive GIS Map</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="ai">
+          <i class="fa-solid fa-brain"></i>
+          <span>AI Intelligence</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="sos">
+          <i class="fa-solid fa-circle-radiation"></i>
+          <span>Citizen SOS Portal</span>
+          <span class="nav-badge" id="nav-sos-count">4</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="resources">
+          <i class="fa-solid fa-truck-medical"></i>
+          <span>Rescuer & Resources</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="msme">
+          <i class="fa-solid fa-industry"></i>
+          <span>MSME Shield</span>
+        </a>
+        <div class="nav-divider"></div>
+        <a href="#" class="nav-item" data-tab="simulator">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Stress Simulator</span>
+        </a>
+      </nav>
+
+      <!-- Content Views Area -->
+      <main class="content-area">
+
+        <!-- TAB 1: COMMAND CENTER DASHBOARD -->
+        <section class="tab-view active" id="tab-dashboard">
+          <!-- Summary Metrics Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card critical">
+              <div class="metric-header">
+                <span>Active SOS Distress</span>
+                <i class="fa-solid fa-triangle-exclamation metric-icon" style="color:var(--color-critical)"></i>
+              </div>
+              <div class="metric-value" id="metric-sos-count">4</div>
+              <div class="metric-sub trend-up">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>+2 received in last 15m</span>
+              </div>
+            </div>
+
+            <div class="metric-card warning">
+              <div class="metric-header">
+                <span>NDRF Units Deployed</span>
+                <i class="fa-solid fa-person-shelter metric-icon" style="color:var(--color-warning)"></i>
+              </div>
+              <div class="metric-value" id="metric-teams-count">3 / 4</div>
+              <div class="metric-sub">
+                <span>18 Personnel Active</span>
+              </div>
+            </div>
+
+            <div class="metric-card safe">
+              <div class="metric-header">
+                <span>Open Relief Shelters</span>
+                <i class="fa-solid fa-house-medical metric-icon" style="color:var(--color-safe)"></i>
+              </div>
+              <div class="metric-value" id="metric-shelters-count">3</div>
+              <div class="metric-sub">
+                <span>1,270 Total Occupancy</span>
+              </div>
+            </div>
+
+            <div class="metric-card critical">
+              <div class="metric-header">
+                <span>AI Risk Score Index</span>
+                <i class="fa-solid fa-gauge-high metric-icon" style="color:var(--color-critical)"></i>
+              </div>
+              <div class="metric-value" id="metric-risk-index">95 / 100</div>
+              <div class="metric-sub trend-up">
+                <span>CRITICAL HAZARD LEVEL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Dashboard Grid (Map + Side Feed) -->
+          <div class="dashboard-grid">
+            <!-- Map Panel -->
+            <div class="dashboard-map-panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <i class="fa-solid fa-earth-asia" style="color:var(--color-cyber)"></i>
+                  <span>Live GIS Spatial Incident Tracker</span>
+                </div>
+                <div class="panel-actions">
+                  <button class="btn-sm active" onclick="RakshakMap.renderMarkers()">Refresh GIS Layers</button>
+                </div>
+              </div>
+              <div id="gis-map-container" class="map-container"></div>
+            </div>
+
+            <!-- Side Feeds Panel -->
+            <div class="dashboard-side-panel">
+              <div class="feed-card">
+                <div class="panel-header">
+                  <div class="panel-title">
+                    <i class="fa-solid fa-tower-broadcast" style="color:var(--color-critical)"></i>
+                    <span>Live SOS Priority Triage</span>
+                  </div>
+                </div>
+                <div class="feed-list" id="dashboard-sos-feed">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: INTERACTIVE GIS MAP -->
+        <section class="tab-view" id="tab-map">
+          <div class="dashboard-map-panel" style="height: 100%;">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-map" style="color:var(--color-cyber)"></i>
+                <span>Full Operational GIS Command Map</span>
+              </div>
+              <div class="panel-actions">
+                <span style="font-size:0.8rem; color:var(--text-muted); margin-right:1rem;">
+                  🔴 SOS Calls &nbsp;|&nbsp; 🔵 NDRF Units &nbsp;|&nbsp; 🟢 Shelters &nbsp;|&nbsp; 🟠 MSME Factories
+                </span>
+              </div>
+            </div>
+            <div id="full-gis-map-container" class="map-container" style="min-height:550px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: AI PREDICTIVE INTELLIGENCE -->
+        <section class="tab-view" id="tab-ai">
+          <div class="ai-section-grid">
+            <!-- AI Slider Control & Live Evaluation -->
+            <div class="ai-controls-card">
+              <div class="panel-title">
+                <i class="fa-solid fa-sliders" style="color:var(--color-cyber)"></i>
+                <span>AI Risk Assessment & Telemetry Simulator</span>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Rainfall Intensity</span>
+                  <span id="val-rainfall">68.4 mm/h</span>
+                </div>
+                <input type="range" id="slider-rainfall" min="0" max="150" value="68.4" step="1" oninput="RakshakAI.updateRiskAssessment()">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Wind Speed</span>
+                  <span id="val-wind">145 km/h</span>
+                </div>
+                <input type="range" id="slider-wind" min="0" max="220" value="145" step="5" oninput="RakshakAI.updateRiskAssessment()">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>River Water Surge Level</span>
+                  <span id="val-river">5.9 m</span>
+                </div>
+                <input type="range" id="slider-river" min="0" max="10" value="5.9" step="0.1" oninput="RakshakAI.updateRiskAssessment()">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Seismic Wave Intensity</span>
+                  <span id="val-seismic">0.0 Richter</span>
+                </div>
+                <input type="range" id="slider-seismic" min="0" max="9.0" value="0.0" step="0.1" oninput="RakshakAI.updateRiskAssessment()">
+              </div>
+
+              <div class="risk-meter-display">
+                <div>
+                  <div style="font-size:0.8rem; color:var(--text-muted);">AI CALCULATED RISK INDEX</div>
+                  <div id="ai-threat-level-text" style="font-weight:800; font-size:0.9rem; color:var(--color-critical);">CRITICAL EMERGENCY</div>
+                </div>
+                <div class="meter-score high" id="ai-risk-score">95 / 100</div>
+              </div>
+
+              <!-- AI Impact Predictions -->
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; background:rgba(0,0,0,0.3); padding:0.85rem; border-radius:var(--radius-sm);">
+                <div>
+                  <div style="font-size:0.7rem; color:var(--text-muted);">Pred. Damage</div>
+                  <div id="ai-pred-damage" style="font-weight:700; color:#fff;">₹808 Cr</div>
+                </div>
+                <div>
+                  <div style="font-size:0.7rem; color:var(--text-muted);">Grid Risk</div>
+                  <div id="ai-pred-power" style="font-weight:700; color:var(--color-warning);">100% Vulnerable</div>
+                </div>
+                <div>
+                  <div style="font-size:0.7rem; color:var(--text-muted);">Casualty Risk</div>
+                  <div id="ai-pred-casualties" style="font-weight:700; color:var(--color-critical);">~1,378 persons</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry Chart -->
+            <div class="chart-card">
+              <div class="panel-title">
+                <i class="fa-solid fa-chart-area" style="color:var(--color-cyber)"></i>
+                <span>Live Satellite & River Sensor Telemetry History</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="telemetryChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Radar Chart Section -->
+          <div class="chart-card">
+            <div class="panel-title">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <i class="fa-solid fa-compass" style="color:var(--color-cyber)"></i>
+                <span>Regional Vulnerability & Triage Capability Profile</span>
+              </div>
+            </div>
+            <div class="chart-container" style="height:280px;">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CITIZEN SOS PORTAL -->
+        <section class="tab-view" id="tab-sos">
+          <div class="sos-portal-container">
+            <!-- 1-Click SOS Submission Form -->
+            <div class="sos-form-card">
+              <div class="panel-title" style="color:var(--color-critical)">
+                <i class="fa-solid fa-hand-holding-hand"></i>
+                <span>1-CLICK CITIZEN DISTRESS & RESCUE REQUEST</span>
+              </div>
+
+              <form id="sosForm">
+                <div class="form-group">
+                  <label>Select Emergency Category</label>
+                  <div class="category-selector">
+                    <div class="cat-btn selected" data-cat="Trapped / Structural Collapse">
+                      <i class="fa-solid fa-building-circle-xmark"></i> Trapped / Collapse
+                    </div>
+                    <div class="cat-btn" data-cat="Medical Emergency">
+                      <i class="fa-solid fa-truck-medical"></i> Medical Critical
+                    </div>
+                    <div class="cat-btn" data-cat="Flash Flood Isolation">
+                      <i class="fa-solid fa-house-tsunami"></i> Flood Isolation
+                    </div>
+                    <div class="cat-btn" data-cat="Food & Potable Water Shortage">
+                      <i class="fa-solid fa-bottle-water"></i> Food / Water Supplies
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-top:0.5rem;">
+                  <div class="form-group">
+                    <label for="sos-name">Full Name</label>
+                    <input type="text" id="sos-name" class="form-input" placeholder="e.g. Ramesh Sharma" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="sos-contact">Contact Phone Number</label>
+                    <input type="tel" id="sos-contact" class="form-input" placeholder="+91 98XXX XXXXX" required>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:0.75rem; margin-top:0.5rem;">
+                  <div class="form-group">
+                    <label for="sos-location">Location / Landmark / Street</label>
+                    <input type="text" id="sos-location" class="form-input" placeholder="e.g. Kurla Industrial Zone, Block B" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="sos-count">People Trapped</label>
+                    <input type="number" id="sos-count" class="form-input" value="1" min="1" max="50" required>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top:0.5rem;">
+                  <label for="sos-details">Emergency Description & Urgent Needs</label>
+                  <textarea id="sos-details" class="form-textarea" rows="3" placeholder="Describe water depth, physical condition, structural damage..."></textarea>
+                </div>
+
+                <label class="sms-opt-check" for="sos-sms-opt">
+                  <input type="checkbox" id="sos-sms-opt" checked>
+                  <span><i class="fa-solid fa-comment-sms" style="color:var(--color-cyber);"></i> Send instant SMS ticket confirmation &amp; NDRF ETA to citizen phone</span>
+                </label>
+
+                <button type="submit" class="sos-btn-submit" style="margin-top:0.5rem;">
+                  <i class="fa-solid fa-tower-cell"></i> DISPATCH INSTANT SOS DISTRESS ALARM
+                </button>
+              </form>
+            </div>
+
+            <!-- Offline Survival Handbook Accordion -->
+            <div class="handbook-card">
+              <div class="panel-title">
+                <i class="fa-solid fa-book-medical" style="color:var(--color-cyber)"></i>
+                <span>Offline Emergency Survival Handbook</span>
+              </div>
+
+              <div class="accordion-item active">
+                <div class="accordion-header">
+                  <span>🌊 Cyclone & Severe Flash Flood Survival</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                  • Turn off main electricity switch & gas valves immediately.<br>
+                  • Move to higher floors or roof with drinking water, torch, and radio.<br>
+                  • Avoid walking through moving water; 6 inches of flowing water can knock down an adult.<br>
+                  • Keep mobile phone on battery saver mode; send text/SMS if voice networks are congested.
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <span>🏚️ Structural Collapse & Trapped Under Debris</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                  • Cover mouth with a cloth or shirt to prevent dust inhalation.<br>
+                  • Tap on a pipe, wall, or metallic beam to create loud rhythmic sounds for rescue sonar.<br>
+                  • Shout only as a last resort to preserve energy and prevent dust choking.<br>
+                  • Remain calm; Rakshak AI sonar & drone units scan for thermal signatures.
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <span>☣️ Industrial Chemical Leak / Hazmat Incident</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                  • Stay indoors, seal windows, doors, and air vents with wet towels.<br>
+                  • Move upwind of gas plume if outside; cover face with wet mask.<br>
+                  • Do not ignite open flames, lighters, or electrical switches.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active SOS Queue Table -->
+          <div class="table-card" style="margin-top:1.25rem;">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-list-check" style="color:var(--color-cyber)"></i>
+                <span>Live SOS Dispatch Tracker Queue</span>
+              </div>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Citizen & Contact</th>
+                  <th>Priority</th>
+                  <th>Emergency Category & Location</th>
+                  <th>Assigned NDRF Unit</th>
+                  <th>Status</th>
+                  <th>Map Action</th>
+                </tr>
+              </thead>
+              <tbody id="sos-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: RESCUER & RESOURCES -->
+        <section class="tab-view" id="tab-resources">
+          <div style="display:flex; flex-direction:column; gap:1.25rem;">
+            <!-- NDRF Squads Table -->
+            <div class="table-card">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <i class="fa-solid fa-person-military-rifle" style="color:var(--color-cyber)"></i>
+                  <span>NDRF & First Responder Fleet Deployment</span>
+                </div>
+              </div>
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Unit ID</th>
+                    <th>Team Name & Speciality</th>
+                    <th>Personnel</th>
+                    <th>Equipment Fleet</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="teams-table-body">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Relief Shelters Table -->
+            <div class="table-card">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <i class="fa-solid fa-campground" style="color:var(--color-safe)"></i>
+                  <span>Relief Shelters & Resource Stock Inventory</span>
+                </div>
+              </div>
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Shelter Center</th>
+                    <th>Occupancy / Capacity</th>
+                    <th>Potable Water Stock</th>
+                    <th>Ration Stock</th>
+                    <th>Operational Status</th>
+                    <th>Logistics Action</th>
+                  </tr>
+                </thead>
+                <tbody id="shelters-table-body">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: MSME SHIELD -->
+        <section class="tab-view" id="tab-msme">
+          <div class="table-card">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fa-solid fa-industry" style="color:var(--color-warning)"></i>
+                <span>MSME Industrial Cluster Resilience & Protection Shield</span>
+              </div>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Industrial Cluster Name</th>
+                  <th>Manufacturing Units & Workforce</th>
+                  <th>Total Asset Value</th>
+                  <th>AI Vulnerability Score</th>
+                  <th>Disaster Threat Level</th>
+                  <th>Protection Action</th>
+                </tr>
+              </thead>
+              <tbody id="msme-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 7: STRESS SIMULATOR -->
+        <section class="tab-view" id="tab-simulator">
+          <div class="simulator-banner">
+            <div>
+              <h2 style="font-size:1.2rem; font-weight:800; margin-bottom:0.25rem;">⚡ LIVE DISASTER SCENARIO STRESS TESTER</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted);">
+                Simulate high-impact disaster events to test Rakshak AI's automatic telemetry processing, GIS spatial routing, voice alert broadcasting, and resource allocation.
+              </p>
+            </div>
+          </div>
+
+          <div class="simulator-scenarios-grid">
+            <div class="scenario-card" onclick="DisasterSimulator.triggerScenario('cyclone')">
+              <div class="scenario-icon"><i class="fa-solid fa-hurricane"></i></div>
+              <h3>Category 4 Super Cyclone</h3>
+              <p>Simulates 165 km/h winds, storm surge, and coastal inundation.</p>
+              <button class="btn-sm active" style="margin-top:0.5rem;">RUN SIMULATION</button>
+            </div>
+
+            <div class="scenario-card" onclick="DisasterSimulator.triggerScenario('flood')">
+              <div class="scenario-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+              <h3>Urban Flash Flood (120mm/h)</h3>
+              <p>Simulates river overflow at 7.4m height and urban street submergence.</p>
+              <button class="btn-sm active" style="margin-top:0.5rem;">RUN SIMULATION</button>
+            </div>
+
+            <div class="scenario-card" onclick="DisasterSimulator.triggerScenario('earthquake')">
+              <div class="scenario-icon"><i class="fa-solid fa-burst"></i></div>
+              <h3>7.2 Richter Earthquake</h3>
+              <p>Simulates structural collapse risk and power grid blackouts.</p>
+              <button class="btn-sm active" style="margin-top:0.5rem;">RUN SIMULATION</button>
+            </div>
+
+            <div class="scenario-card" onclick="DisasterSimulator.triggerScenario('chemical')">
+              <div class="scenario-icon"><i class="fa-solid fa-skull-crossbones"></i></div>
+              <h3>MSME Chemical Fire</h3>
+              <p>Simulates hazardous toxic plume dispersion in industrial zone.</p>
+              <button class="btn-sm active" style="margin-top:0.5rem;">RUN SIMULATION</button>
+            </div>
+          </div>
+
+          <!-- Multi-Channel Voice & Text Advisory Generator -->
+          <div class="ai-controls-card" style="margin-top:1.25rem;">
+            <div class="panel-header" style="margin-bottom:0.25rem;">
+              <div class="panel-title">
+                <i class="fa-solid fa-bullhorn" style="color:var(--color-cyber)"></i>
+                <span>Multi-Channel Emergency Voice &amp; SMS Advisory Synthesizer</span>
+              </div>
+              <span class="status-pill cyber" id="sms-gateway-badge">SMS: SANDBOX GATEWAY</span>
+            </div>
+            
+            <div class="form-group" style="margin-top:0.25rem;">
+              <label for="broadcast-text-input">Public Announcement &amp; SMS Advisory Text</label>
+              <textarea id="broadcast-text-input" class="form-textarea" rows="3">EMERGENCY ADVISORY: Category 4 Cyclone Vayu warning active. All residents in low-lying coastal areas must evacuate to designated municipal shelters immediately. NDRF teams dispatched.</textarea>
+            </div>
+
+            <div class="form-group" style="margin-top:0.25rem;">
+              <label for="sms-target-input">SMS Recipient Number(s) <span style="color:var(--text-muted);font-weight:400;">(comma-separated, e.g. +91 98201 44120)</span></label>
+              <input type="text" id="sms-target-input" class="form-input" placeholder="+91 98201 44120, +91 98194 77215">
+            </div>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <button class="btn-sm active" id="btn-speak-advisory" style="padding:0.6rem 1.2rem; font-weight:700;">
+                <i class="fa-solid fa-volume-high"></i> Play Natural Voice Alert
+              </button>
+              <button class="btn-sm success" id="btn-send-sms" style="padding:0.6rem 1.2rem; font-weight:700;">
+                <i class="fa-solid fa-paper-plane"></i> Send SMS Alert
+              </button>
+              <button class="btn-sm danger" id="btn-broadcast-sms-all" style="padding:0.6rem 1.2rem; font-weight:700;">
+                <i class="fa-solid fa-tower-broadcast"></i> SMS All Active SOS Citizens
+              </button>
+            </div>
+
+            <div class="sms-log-panel">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.5rem;">
+                <i class="fa-solid fa-comment-sms" style="color:var(--color-cyber);"></i> Live SMS Gateway Dispatch Log
+              </div>
+              <div style="overflow-x:auto; max-height:210px; overflow-y:auto;">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Recipient</th>
+                      <th>Message</th>
+                      <th>Status</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sms-log-body">
+                    <!-- Rendered via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- SOS Confirmation Modal Popup -->
+  <div class="modal-overlay" id="sosModal">
+    <div class="modal-card">
+      <button class="modal-close">&times;</button>
+      <div style="text-align:center; padding:1rem 0;">
+        <i class="fa-solid fa-circle-check" style="font-size:3rem; color:var(--color-safe); margin-bottom:0.5rem;"></i>
+        <h2 style="font-size:1.4rem; font-weight:800; color:white;">SOS DISTRESS DISPATCHED!</h2>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.4rem;">
+          Rakshak AI has registered your emergency ticket and prioritized your distress signal.
+        </p>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.4); padding:1rem; border-radius:var(--radius-sm); font-family:var(--font-mono); font-size:0.85rem;">
+        <div>TICKET REFERENCE: <strong id="modal-ticket-id" style="color:var(--color-cyber)">SOS-9016</strong></div>
+        <div style="margin-top:0.3rem;">ASSIGNED UNIT: <strong id="modal-assigned-unit" style="color:var(--color-safe)">NDRF Battalion 5</strong></div>
+        <div style="margin-top:0.3rem;">ESTIMATED ARRIVAL: <strong style="color:var(--color-warning)">12-15 Minutes</strong></div>
+        <div style="margin-top:0.3rem;">SMS RECEIPT: <strong id="modal-sms-status" style="color:var(--color-safe)">Dispatched</strong></div>
+      </div>
+
+      <button class="modal-dismiss btn-sm active" style="width:100%; padding:0.75rem; font-weight:800; font-size:0.9rem;">
+        ACKNOWLEDGE & BACK TO DASHBOARD
+      </button>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ai_engine.js"></script>
+  <script src="js/sos_portal.js"></script>
+  <script src="js/resource_manager.js"></script>
+  <script src="js/broadcast.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

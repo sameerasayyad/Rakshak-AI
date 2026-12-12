@@ -1,0 +1,13 @@
+{
+  "name": "rakshak-ai",
+  "version": "1.0.0",
+  "description": "RAKSHAK AI - Smart Disaster Management, GIS Response & MSME Resilience Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
